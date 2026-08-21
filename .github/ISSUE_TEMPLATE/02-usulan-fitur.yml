@@ -1,0 +1,113 @@
+name: Usulan fitur
+description: Usulkan kemampuan baru atau perbaikan pada yang sudah ada.
+title: "tambah: "
+labels: ["fitur"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih atas usulannya. Mohon perhatikan dua hal lebih dulu.
+
+        **Pertama,** proyek ini adalah bukti karya uji kompetensi LSP. Setiap bagian
+        kode harus bisa dijelaskan kepada asesor, jadi usulan yang menambah kerangka
+        kerja, Composer, atau lapisan abstraksi yang rumit kemungkinan besar ditolak
+        - bukan karena kualitasnya jelek, tetapi karena membuat kode sulit
+        dipertanggungjawabkan.
+
+        **Kedua,** batasan teknologi berikut dikunci dan tidak bisa dinegosiasikan:
+        PHP murni tanpa kerangka kerja, tanpa Composer, tanpa Node.js saat berjalan,
+        basis data MySQL/MariaDB lewat PDO, dan pustaka pihak ketiga diunduh
+        bukan lewat CDN. Rinciannya ada di
+        [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md).
+
+  - type: checkboxes
+    id: pemeriksaan-awal
+    attributes:
+      label: Pemeriksaan awal
+      options:
+        - label: Saya sudah mencari Issue lain dan usulan ini belum pernah diajukan.
+          required: true
+        - label: Usulan ini tidak melanggar batasan teknologi yang dikunci di CONTRIBUTING.md.
+          required: true
+
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah yang ingin diselesaikan
+      description: |
+        Mulai dari masalahnya, bukan dari solusinya. Apa yang sekarang sulit,
+        lambat, atau tidak mungkin dilakukan?
+      placeholder: |
+        Saat tutup kasir, jumlah uang tunai di laci harus dihitung manual karena
+        aplikasi tidak menyimpan saldo awal kas.
+    validations:
+      required: true
+
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Usulan penyelesaian
+      description: Ceritakan bagaimana fitur ini seharusnya bekerja dari sudut pandang pemakai.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: bagian
+    attributes:
+      label: Bagian mana yang terpengaruh
+      multiple: true
+      options:
+        - Layar kasir dan pembayaran
+        - Struk dan pencetakan
+        - Riwayat transaksi
+        - Dasbor administrator
+        - Manajemen produk dan kategori
+        - Manajemen pengguna
+        - Laporan dan ekspor CSV
+        - Skema basis data
+        - Keamanan
+        - Dokumentasi
+        - Belum tahu
+    validations:
+      required: true
+
+  - type: dropdown
+    id: skema
+    attributes:
+      label: Apakah usulan ini butuh perubahan skema basis data?
+      description: |
+        Perubahan skema perlu penanganan khusus, karena `database/pos_mysql.sql`
+        adalah bukti karya untuk unit TIK.PR08.007.01 dan sudah dinilai asesor pada
+        versi 1.0.0.
+      options:
+        - Tidak
+        - Ya, menambah kolom
+        - Ya, menambah tabel
+        - Ya, mengubah kolom yang sudah ada
+        - Belum tahu
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatif
+    attributes:
+      label: Alternatif yang sudah dipertimbangkan
+      description: Termasuk cara mengakalinya sekarang tanpa fitur ini, bila ada.
+    validations:
+      required: false
+
+  - type: textarea
+    id: tambahan
+    attributes:
+      label: Keterangan tambahan
+      description: Sketsa antarmuka, contoh dari aplikasi lain, atau apa pun yang membantu.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: bersedia
+    attributes:
+      label: Kesediaan mengerjakan
+      options:
+        - label: Saya bersedia mengirim pull request untuk fitur ini.
+          required: false

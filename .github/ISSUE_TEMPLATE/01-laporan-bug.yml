@@ -1,0 +1,125 @@
+name: Laporan bug
+description: Laporkan ada yang tidak berjalan sebagaimana mestinya.
+title: "perbaiki: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah melaporkan. Mohon jangan memakai formulir ini untuk
+        celah keamanan - untuk itu ikuti [SECURITY.md](../blob/main/SECURITY.md).
+
+        Sebelum mengisi, mohon periksa dulu bagian **Batasan yang diketahui** di
+        `SECURITY.md`. Beberapa hal yang tampak seperti bug sebenarnya memang belum
+        diterapkan dan sudah didaftarkan di sana.
+
+  - type: checkboxes
+    id: pemeriksaan-awal
+    attributes:
+      label: Pemeriksaan awal
+      options:
+        - label: Saya sudah mencari Issue lain dan bug ini belum pernah dilaporkan.
+          required: true
+        - label: Saya sudah memeriksa bahwa ini tidak termasuk daftar batasan yang diketahui di SECURITY.md.
+          required: true
+        - label: Halaman `/uji-koneksi.php` sudah saya buka dan sambungan basis datanya sehat.
+          required: false
+
+  - type: textarea
+    id: yang-terjadi
+    attributes:
+      label: Apa yang terjadi
+      description: Ceritakan gejalanya apa adanya, termasuk pesan galat yang muncul (kalau ada).
+      placeholder: Setelah menekan tombol Bayar, halaman kembali ke layar kasir tetapi stok tidak berkurang.
+    validations:
+      required: true
+
+  - type: textarea
+    id: yang-diharapkan
+    attributes:
+      label: Apa yang seharusnya terjadi
+      placeholder: Stok produk berkurang sebanyak qty yang dibeli, dan struk terbuka.
+    validations:
+      required: true
+
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah untuk menirukan
+      description: Tuliskan berurutan, cukup rinci agar bisa diikuti dari data contoh bawaan (`seed.sql`).
+      value: |
+        1. Masuk sebagai `kasir` / `kasir123`
+        2. Buka `/kasir/index.php`
+        3. Tambahkan produk ...
+        4. ...
+    validations:
+      required: true
+
+  - type: input
+    id: halaman
+    attributes:
+      label: Halaman atau berkas yang terkait
+      placeholder: kasir/bayar.php
+    validations:
+      required: false
+
+  - type: input
+    id: versi-php
+    attributes:
+      label: Versi PHP
+      description: Hasil dari perintah `php -v`.
+      placeholder: 8.3.10
+    validations:
+      required: true
+
+  - type: input
+    id: versi-db
+    attributes:
+      label: Versi MySQL atau MariaDB
+      description: Hasil dari `SELECT VERSION();`
+      placeholder: MariaDB 11.4.2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: lingkungan
+    attributes:
+      label: Lingkungan
+      options:
+        - Lokal dengan server bawaan PHP (`php -S`)
+        - Lokal dengan XAMPP / Laragon / MAMP
+        - Hosting gratis (InfinityFree, Byet, GoogieHost, dan sejenisnya)
+        - Hosting berbayar atau VPS
+        - Lainnya
+    validations:
+      required: true
+
+  - type: input
+    id: peramban
+    attributes:
+      label: Peramban dan perangkat
+      placeholder: Chrome 128 di Windows 11, atau Safari di iPhone
+    validations:
+      required: false
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Isi log galat
+      description: |
+        Pesan galat asli hanya masuk ke log server, bukan ke layar. Ambil dari
+        `error_log` Apache atau dari panel hosting.
+
+        **Mohon sensor lebih dulu** nama basis data, username, dan password bila
+        sempat ikut tercatat.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: tangkapan
+    attributes:
+      label: Tangkapan layar
+      description: Tarik dan lepas gambarnya ke kotak ini bila bugnya terlihat di antarmuka.
+    validations:
+      required: false

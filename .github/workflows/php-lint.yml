@@ -1,0 +1,179 @@
+# Pemeriksaan sintaks PHP untuk POS Kasir Mini
+#
+# Proyek ini sengaja tidak memakai Composer, jadi tidak ada PHPUnit maupun
+# alat analisis statis yang bisa dijalankan di sini. Yang bisa dijamin CI
+# adalah dua hal yang justru paling sering menggagalkan deploy ke hosting
+# gratis:
+#
+#   1. Semua berkas PHP bebas galat sintaks.
+#   2. Sintaksnya masih diterima PHP 8.1 - bukan hanya oleh versi PHP terbaru
+#      di laptop pengembang. Hosting sasaran memakai PHP 8.3, dan sebagian
+#      penyedia lain masih 8.1, jadi ketiga versi diuji sekaligus.
+#
+# Pengujian aplikasi tetap dilakukan manual; daftar langkahnya ada di
+# CONTRIBUTING.md dan pada templat pull request.
+
+name: Periksa sintaks PHP
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: php -l pada PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.3", "8.4"]
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, mbstring, json, fileinfo, gd
+          coverage: none
+          tools: none
+
+      - name: Tampilkan versi PHP
+        run: php -v
+
+      - name: Periksa sintaks seluruh berkas PHP
+        run: |
+          gagal=0
+          jumlah=0
+          while IFS= read -r berkas; do
+            jumlah=$((jumlah + 1))
+            if ! keluaran=$(php -l "$berkas" 2>&1); then
+              echo "::error file=$berkas::$keluaran"
+              gagal=$((gagal + 1))
+            fi
+          done < <(find . -type f -name "*.php" -not -path "./vendor/*")
+
+          echo "Diperiksa: $jumlah berkas PHP."
+          if [ "$gagal" -gt 0 ]; then
+            echo "Gagal: $gagal berkas bermasalah."
+            exit 1
+          fi
+          echo "Semua berkas lolos pemeriksaan sintaks."
+
+      - name: Pastikan ekstensi wajib tersedia
+        run: |
+          for ekstensi in pdo_mysql mbstring session json; do
+            if php -m | grep -qi "^${ekstensi}$"; then
+              echo "OK   $ekstensi"
+            else
+              echo "::error::Ekstensi wajib $ekstensi tidak tersedia."
+              exit 1
+            fi
+          done
+
+  berkas-rahasia:
+    name: Pastikan kredensial tidak ikut ter-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pastikan koneksi.local.php tidak ada di repositori
+        run: |
+          if [ -f config/koneksi.local.php ]; then
+            echo "::error file=config/koneksi.local.php::Berkas kredensial ikut ter-commit. Berkas ini wajib masuk .gitignore dan tidak boleh naik ke GitHub."
+            exit 1
+          fi
+          echo "OK   config/koneksi.local.php tidak ada di repositori."
+
+      - name: Pastikan berkas contoh kredensial tetap ada
+        run: |
+          if [ ! -f config/koneksi.local.contoh.php ]; then
+            echo "::error::config/koneksi.local.contoh.php hilang. Berkas ini dibutuhkan sebagai acuan pemasangan."
+            exit 1
+          fi
+          echo "OK   config/koneksi.local.contoh.php tersedia."
+
+      - name: Pastikan berkas sementara tidak ikut ter-push
+        run: |
+          gagal=0
+          for berkas in _tangkap.php; do
+            if [ -f "$berkas" ]; then
+              echo "::error file=$berkas::Berkas sementara ikut ter-commit dan harus dihapus."
+              gagal=1
+            fi
+          done
+          if find . -type f -name "backup-*.sql" | grep -q .; then
+            echo "::error::Ada berkas cadangan basis data (backup-*.sql) yang ikut ter-commit."
+            gagal=1
+          fi
+          if [ "$gagal" -ne 0 ]; then
+            exit 1
+          fi
+          echo "OK   tidak ada berkas sementara."
+
+  struktur-sql:
+    name: Impor skema ke MySQL
+    runs-on: ubuntu-latest
+
+    # Membuktikan bahwa pos_mysql.sql dan seed.sql benar-benar bisa diimpor ke
+    # server MySQL yang bersih - bukan hanya di komputer pengembang. Inilah
+    # langkah pertama yang dilakukan siapa pun yang memasang aplikasi ini.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rahasia-ci
+          MYSQL_DATABASE: pos_kasir
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -prahasia-ci"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Impor struktur tabel
+        run: mysql -h 127.0.0.1 -P 3306 -u root -prahasia-ci pos_kasir < database/pos_mysql.sql
+
+      - name: Impor data contoh
+        run: mysql -h 127.0.0.1 -P 3306 -u root -prahasia-ci pos_kasir < database/seed.sql
+
+      - name: Hitung baris tiap tabel
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -prahasia-ci pos_kasir -t -e "
+            SELECT 'users' AS tabel, COUNT(*) AS jumlah FROM users
+            UNION ALL SELECT 'kategori',         COUNT(*) FROM kategori
+            UNION ALL SELECT 'produk',           COUNT(*) FROM produk
+            UNION ALL SELECT 'transaksi',        COUNT(*) FROM transaksi
+            UNION ALL SELECT 'detail_transaksi', COUNT(*) FROM detail_transaksi
+            UNION ALL SELECT 'stok_log',         COUNT(*) FROM stok_log;
+          "
+
+      - name: Pastikan collation seluruh tabel utf8mb4_unicode_ci
+        run: |
+          salah=$(mysql -h 127.0.0.1 -P 3306 -u root -prahasia-ci -N -B -e "
+            SELECT TABLE_NAME FROM information_schema.TABLES
+            WHERE TABLE_SCHEMA = 'pos_kasir'
+              AND TABLE_COLLATION <> 'utf8mb4_unicode_ci';
+          ")
+          if [ -n "$salah" ]; then
+            echo "::error::Tabel berikut tidak memakai utf8mb4_unicode_ci sehingga berpotensi gagal diimpor di MariaDB:"
+            echo "$salah"
+            exit 1
+          fi
+          echo "OK   seluruh tabel memakai utf8mb4_unicode_ci."

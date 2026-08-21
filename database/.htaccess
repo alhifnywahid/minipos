@@ -1,0 +1,10 @@
+# Folder ini hanya dipanggil lewat require/include dari PHP, bukan lewat URL.
+# Apache 2.4 memakai "Require all denied"; baris Order/Deny disediakan supaya
+# host lama yang masih memakai Apache 2.2 juga tetap terlindungi.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

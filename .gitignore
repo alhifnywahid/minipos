@@ -1,0 +1,46 @@
+# =====================================================================
+#  POS Kasir Mini - berkas yang TIDAK boleh masuk Git
+#  Akar repositori ini adalah folder `pos/`, jadi semua path di bawah
+#  ditulis relatif terhadap folder ini.
+# =====================================================================
+
+# --- Kredensial basis data (WAJIB tetap di sini) ----------------------
+# Berisi host, nama database, username, dan password asli.
+# Yang di-commit hanya contohnya: config/koneksi.local.contoh.php
+/config/koneksi.local.php
+
+# --- Unggahan gambar produk ------------------------------------------
+# Isi folder ini dibuat pengguna saat aplikasi dipakai, bukan bagian kode.
+/assets/img/produk/*
+!/assets/img/produk/.gitkeep
+!/assets/img/produk/.htaccess
+
+# --- Cadangan basis data ---------------------------------------------
+/database/backup-*.sql
+
+# --- Berkas sementara pengembangan -----------------------------------
+_tangkap.php
+*.log
+*.bak
+*.old
+*.tmp
+
+# --- Dependensi (project ini sengaja tidak memakainya) ----------------
+/vendor/
+/node_modules/
+composer.lock
+package-lock.json
+
+# --- Sampah sistem operasi -------------------------------------------
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# --- Berkas editor / IDE ---------------------------------------------
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*~
+.*.swp

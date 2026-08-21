@@ -1,0 +1,18 @@
+# Folder unggahan gambar produk.
+#
+# Ini pertahanan berlapis: kode PHP sudah memeriksa tipe berkas dengan
+# mime_content_type() dan membuat nama berkasnya sendiri, tetapi bila suatu saat
+# ada berkas .php yang lolos ke sini, berkas itu tidak boleh dieksekusi.
+
+Options -Indexes -ExecCGI
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+# Kalaupun mesin PHP tetap aktif, ekstensi di bawah diperlakukan sebagai
+# teks biasa sehingga tidak dijalankan sebagai program.
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pl .py .cgi .sh
+    AddType text/plain .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pl .py .cgi .sh
+</IfModule>

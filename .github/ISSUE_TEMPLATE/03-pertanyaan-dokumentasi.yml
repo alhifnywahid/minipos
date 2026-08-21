@@ -1,0 +1,71 @@
+name: Pertanyaan atau dokumentasi
+description: Ajukan pertanyaan pemakaian, atau laporkan dokumentasi yang keliru dan membingungkan.
+title: "tanya: "
+labels: ["dokumentasi"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pertanyaan pemakaian dan laporan dokumentasi yang keliru sama-sama diterima
+        di sini.
+
+        Dokumen yang mungkin sudah menjawab pertanyaan Anda:
+
+        - [README.md](../blob/main/README.md) - pemasangan lokal, deploy ke hosting
+          gratis, dan pemetaan langkah kerja uji kompetensi
+        - [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) - lingkungan pengembangan
+          dan konvensi kode
+        - [SECURITY.md](../blob/main/SECURITY.md) - penanganan keamanan dan daftar
+          batasan yang diketahui
+
+  - type: dropdown
+    id: jenis
+    attributes:
+      label: Jenis
+      options:
+        - Pertanyaan cara memakai aplikasinya
+        - Pertanyaan cara memasang atau men-deploy
+        - Dokumentasi keliru atau tidak sesuai kenyataan
+        - Dokumentasi membingungkan atau kurang lengkap
+        - Pertanyaan tentang keputusan desain atau kode
+    validations:
+      required: true
+
+  - type: textarea
+    id: pertanyaan
+    attributes:
+      label: Pertanyaan atau masalah dokumentasinya
+      description: |
+        Untuk laporan dokumentasi, mohon sebutkan berkas dan bagiannya, lalu
+        jelaskan apa yang keliru atau apa yang terasa hilang.
+    validations:
+      required: true
+
+  - type: input
+    id: berkas
+    attributes:
+      label: Berkas dokumentasi yang terkait
+      placeholder: README.md, bagian "Deploy ke hosting gratis"
+    validations:
+      required: false
+
+  - type: textarea
+    id: sudah-dicoba
+    attributes:
+      label: Apa yang sudah dicoba
+      description: |
+        Untuk pertanyaan pemasangan, mohon sertakan perintah yang sudah dijalankan
+        beserta keluarannya. **Sensor lebih dulu** nama basis data, username, dan
+        password.
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: versi
+    attributes:
+      label: Versi PHP dan basis data
+      description: Isi bila pertanyaannya menyangkut pemasangan atau deploy.
+      placeholder: PHP 8.3.10, MariaDB 11.4.2
+    validations:
+      required: false

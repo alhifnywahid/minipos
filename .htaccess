@@ -1,0 +1,61 @@
+# ============================================================================
+#  POS Kasir Mini - konfigurasi Apache
+#
+#  Berkas ini dipakai saat aplikasi dihosting di shared hosting berbasis Apache
+#  (InfinityFree, Byet, dan sejenisnya). Di server Nginx, aturan yang sama harus
+#  ditulis ulang pada konfigurasi server karena Nginx tidak membaca .htaccess.
+#
+#  Semua arahan yang tidak selalu tersedia di shared hosting sengaja dibungkus
+#  <IfModule>, supaya berkas ini tidak pernah menyebabkan Error 500 hanya karena
+#  satu modul tidak dipasang di server.
+# ============================================================================
+
+DirectoryIndex index.php
+Options -Indexes
+
+# --- Tutup akses langsung ke folder kode dan kredensial ---------------------
+# Tanpa ini, http://situs/config/koneksi.local.php bisa terunduh mentah bila
+# suatu saat PHP mati atau salah dikonfigurasi. Setiap folder tersebut juga
+# punya .htaccess sendiri sebagai lapis kedua.
+RedirectMatch 404 ^/(config|classes|includes|database)/
+RedirectMatch 404 (?i)/\.(git|env)
+RedirectMatch 404 (?i)^/\.dummy/
+
+# --- Berkas yang tidak boleh diambil publik --------------------------------
+<FilesMatch "(?i)\.(sql|md|sh|log|ini|bak|old|lock|dist|contoh\.php)$">
+    Require all denied
+</FilesMatch>
+
+<Files "koneksi.local.php">
+    Require all denied
+</Files>
+
+# --- Kepala keamanan dasar -------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# --- Kompresi --------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# --- Cache aset statis -----------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                "access plus 7 days"
+    ExpiresByType application/javascript  "access plus 7 days"
+    ExpiresByType font/woff2              "access plus 1 year"
+    ExpiresByType image/png               "access plus 30 days"
+    ExpiresByType image/jpeg              "access plus 30 days"
+    ExpiresByType image/webp              "access plus 30 days"
+    ExpiresByType image/svg+xml           "access plus 30 days"
+</IfModule>
+
+# --- Batas unggahan, bila host mengizinkan diatur dari .htaccess -----------
+<IfModule mod_php.c>
+    php_value upload_max_filesize 2M
+    php_value post_max_size 4M
+</IfModule>
